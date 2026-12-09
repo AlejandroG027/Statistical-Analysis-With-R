@@ -1,0 +1,930 @@
+---
+title: "STATISTCAL ANALYSIS WITH R"
+author: 'Alejandro Gomez'
+format: html
+editor: visual
+eval: False
+theme: 'lux'
+---
+
+## Installing and loading packages
+
+```{r}
+install.packages("name")  --  install once
+
+library(name)  -- done before every session
+```
+
+**Setting and locating working directories:**
+
+```{r}
+getwd()  --  retrieves working directory
+
+setwd("path") -- changes working directory
+```
+
+**Getting help for a function**
+
+```{r}
+?function_name  --  #pulls up help page
+# OR
+help(function_name)  --  #pulls up help page
+```
+
+## Datasets
+
+**Summary Functions for Datasets**
+
+```{r}
+ class() #outputs the object type
+
+ names() #outputs the variable (column) names
+
+ head() #outputs the first 6 rows of a dataframe
+
+glimpse() or str() #output a transpose of dataframe or
+                    #matrix; shows the data types
+
+summary() #outputs 6-number summaries or frequencies for
+          # all variables in the data set depending on the           # variables data type
+
+data$variable #extracts a specific variable (column) from
+              #the data set
+```
+
+**Reading in Datasets**
+
+```{r}
+ #install readr package
+ install.packages('readr')
+ library(readr)
+# OR
+ library(tidyverse)
+
+ read_csv() #works like read.csv, with some extra stuff
+
+ read_txv() #is for tab-separated data
+
+ read_table() #is for any data with “columns” (white space
+              # separating)
+
+ read_delim() #is for special “delimiters” separating data
+
+ read_xlsx() #is specifically for dealing with Excel files
+```
+
+## GGPLOT
+
+**Installing GGPLOT**
+
+```{r}
+ install.packages('ggplot2')
+ library(ggplot2)
+```
+
+**Creating Graphics - Basic Structure**
+
+```{r}
+ ggplot(dataset, aes(x=var1, y=var2, col='color') +
+         geom_xxx()
+```
+
+- There is a structure to the way you code a ggplot visual:
+
+1.  ggplot() +
+2.  geom_name() +
+3.  other functions
+
+*Different Type of geom_name functions*
+
+```{r}
+ geom_point()  --  #Scatterplot
+ 
+ geom_smooth() -- #Scatterplot, connect points w curvy line
+ 
+ geom_line() --  #Scatterplot, connects points w a line
+ 
+ geom_histogram() -- #Histogram
+ 
+ geom_bar()  --  #Bar Plot
+    # position = "stack" -- proportions in each bar
+    # position = "dodge" -- side by side bars instead of proportions
+    # position = "fill" -- stacked percentage bar plot
+ 
+ geom_boxplot() -- #Box Plots
+  
+ geom_col() -- #Bar Plot using raw data, no stat work done in background
+
+#There are more
+```
+
+**Faceting** - Faceting creates many different plots of data, subsetted by a specific variable of interest
+
+```{r}
+ ggplot() + geom_xxx() +
+   facet_grid(cols = vars(var1))  -- #facetting into
+                                     #columns based on var1
+
+ ... + facet_grid(cols = vars(var1))  -- #facetting into
+                                     #rows based on var1
+
+ ... + facet_rows(var1). --  #facetting into rectangular
+                           #structure based on var1
+```
+
+## Data Cleaning and Manipulation
+
+- After reading in a dataset in R, to simplify and/or add to a dataset(s), you use piping operators to make this process simple:
+
+- Piping Operator: \|\>
+
+*Sample Piping Process*
+
+```{r}
+ library(diplyr)
+ library(knitr)  --  #for kable()
+ 
+ dataset |> 
+   filter(var1 == 1 & var2 == 3) |> 
+   mutate(var3 = va2 - var1) |> 
+   kable()
+```
+
+**Functions for Data Manipulation**
+
+```{r}
+ filter()  --  #reduces data to only data that meets            said criteria
+   
+ arrange()  -- #sorts data by variable and method of choice
+ 
+ select()  -- #only displays said variable.names
+ 
+slice.max(order_by = var). -- #only displays data that has highest 
+                 #numeric value of specified variable
+ 
+ slice.min(). -- #only displays data that has lowest 
+                 #numeric value of specified variable
+ 
+ mutate()  --  #creates new vars, or changes existing vars
+ 
+ summarize()  -- #presents specified vars in the way you                    #want given the parameter you choose
+                 
+ group_by() -- #to perform group wise operations
+ ungroup()  -- #ungroups specified groups
+ 
+ rename('newvar' = 'oldvar')  --  #renames existing variables
+
+ count(var,name='varname') -- #creates new var n, shows frequency that a                    specific value of a variable occurs
+
+ across(df,~function)  -- #specifies variables to be used in short form
+
+ if_else(condition,true_output,false_output)
+    -- #used in mutate when altering variable
+# Use the pipe operator (|> or %>%) to chain together data wrangling operations
+```
+
+- The piper operator can be used with pplot and other functions as well, not just dyplr functions
+
+- Kable() presents data in a structured table
+
+## Data Joining and Transformations
+
+**Merging Datasets** - Sometimes it may be convenient to combine to datasets, and there are many different ways to do this
+
+1.  INNER: keeps only the rows that are in both sets, keeps all of the columns in both datasets
+
+```{r}
+inner_join(ds1,ds2,by = var1)
+#joins both ds by the var1 in common
+```
+
+2.  LEFT JOIN: keeps all of the rows in the first ds (ds1), all columns kept
+
+```{r}
+left_join(ds1,ds2,by = var1)
+#joins both ds by the var1 in common
+```
+
+3.  Right JOIN: keeps all of the rows in the first ds (ds2), all columns kept
+
+```{r}
+right_join(ds1,ds2,by = var1)
+#joins both ds by the var1 in common
+```
+
+4.  FULL JOIN: keeps all rows and columns in both sets
+
+```{r}
+full_join(ds1,ds2,by = var1)
+#joins both ds by the var1 in common
+```
+
+5.  SEMI JOIN: keeps matching rows from ds1 and ds2, discarding all other rows and keeping only columns from x.
+
+```{r}
+semi_join(ds1,ds2,by = var1)
+#joins both ds by var1 in common
+```
+
+6.  ANTI JOIN: keeps rows in ds1 that do not have a match in ds2, only keeps columns in x.
+
+```{r}
+anti_join(ds1,ds2,by = var1)
+#joins both ds by var1 in common
+
+```
+
+**Pivot Operations** - Manipulating datasets that only changes structure, not the data information in the dataset.
+
+1.  PIVOT LONGER:
+
+```{r}
+ pivot_longer(cols = var_or_vector, 
+               names_to = "labels", 
+               values_to = "values")
+```
+
+2.  PIVOT WIDER:
+
+```{r}
+pivot_wider(names_from  = 'labels', 
+              values_from = 'values')
+```
+
+## Factors
+
+- A factor is a variable that categorizes entries of a dataset
+
+*example*
+
+- In a vector of c(1,2,2,1,1,2): there are 2 levels, which are 1 and 2
+
+- UNLESS, levels are predefined like so:
+
+```{r}
+#Vector x
+x = c(1,2,2,1,1,2)
+
+#Turning x into a factored variable
+x = factor(x, levels = c(1,2,3))
+
+#Checking if x is now a factor
+is.factor(x)  --  #returns True
+#OR
+class(x)  --  #returns factor
+
+#To see what levels are in x
+levels(x)
+```
+
+- Now there are 3 levels, which are 1,2, and 3
+
+- You can also modify the levels
+
+```{r}
+#creates a new level 4
+levels(x) = c(levels(x),4)
+
+# Revises factors
+x= fct_recode(x,1 = 'one',2 = 'two', ...etc)
+
+#reorders the level priority
+x = fct_relevel(x,c(4,3,2,1))
+
+#reorders level priority by relationship w another var
+fct_relevel(x,y,.fun=median)
+
+#collapses multiple factors into groups
+x = fct_collapse(x,'1&2' = c(1,2), '3&4' = c(3,4))
+```
+
+## Extracting Info from Chr Strings
+
+```{r}
+library(stringr)
+```
+
+- Given a vector of strings, we may want to check if patterns / information is in the vector
+
+STR_DETECT() -- Returns logical vector indicating whether the pattern was found in each element of the supplied vector
+
+```{r}
+str_detect(vector, pattern = "xxx")
+```
+
+STR_WHICH() -- returns the indexes of the strings that contain a match
+
+```{r}
+str_which(vector, pattern = 'xxx')
+```
+
+STR_MATCH() -- Returns a character matrix containing either NA or the pattern, depending on if the pattern was found
+
+```{r}
+str_match(vector, pattern = 'xxx')
+```
+
+STR_EXTRACT() -- Returns a character vector with either NA or the pattern, depending on if the pattern was found
+
+```{r}
+str_extract(my_vector, pattern = "xxx")
+
+#This one returns every pattern match, if a string has the pattern multiple times
+str_extract_all(my_vector, pattern = "xxx") 
+```
+
+STR_LOCATE() -- Returns a dateframe with two numeric variables -- the starting and ending location of the pattern. The values are NA if the pattern is not found
+
+```{r}
+str_locate(my_vector, pattern = "xxx")
+```
+
+STR_SUB() -- Substitutes parts of a string based on index
+
+```{r}
+# x = 'bear'
+str_sub(x,1,1) = 'P'
+# x = 'Pear'
+```
+
+STR_SUBSET() -- Returns a character vector containing a subset of the original character vector consisting of the elements where the pattern was found anywhere in the element
+
+```{r}
+# x = c('car','toll','bar')
+str_subset(x,pattern = 'ar')
+# returns c('car','bar')
+```
+
+STR_REPLACE() -- Replace the first matched pattern in each string
+
+```{r}
+# x = c('car','toll','bar')
+str_replace(x,pattern = 'ar',replace = 'xx')
+# x = c('cxx','toll,'bxx')
+
+#This one replaces all instances of the pattern, not just the first occurance
+str_replace_all()
+# x = c('cxx','toll,'bxxtxx')
+```
+
+STR_REMOVE() -- Remove the first matched pattern in each string
+
+```{r}
+# x = c('car','toll','bartar')
+str_remove(x,pattern = 'ar')
+# x = c('c','toll,'btar')
+
+#This one removes all instances of the pattern
+str_remove(x,pattern = 'ar')
+# x = c('c','toll,'bt')
+```
+
+STR_TO_LOWER() -- makes string lowercase
+
+```{r}
+str_to_lower(vector)
+```
+
+STR_TO_UPPER() -- makes string uppercase
+
+```{r}
+str_to_upper(vector)
+```
+
+STR_TO_TITLE() -- makes first letter uppercase
+
+```{r}
+str_to_lower(vector)
+```
+
+STR_C() -- Join multiple strings into a single character vector
+
+STR_FLATTEN() -- Join strings in a vecotr into single string vector
+
+```{r}
+str_flatten()
+```
+
+STR_GLUE() -- Creates a string using elements from other strings
+
+```{r}
+first <- "James"
+last <- "Bond"
+str_glue("My name is {last}, {first} {last}")
+```
+
+**Special Characters**
+
+. \^ \$  \| \* + ? { } \[ \] ( ) These all are special characters that mean diff things
+
+PERIOD (.) - is used as a wild card, meaning you can connect it to a pattern which tells a str_xxx function to use the string that contains any entry before the .xxx
+
+```{r}
+x = c("spells","seashells","car")
+str_extract(x,".ells")
+# returns 'spells' and 'seashells'
+# without the . would return 'ells' and 'ells'
+```
+
+ANCHOR CHARACTERS (\^ \$)
+
+\^ searches for a pattern at the very beginning of a string \$ searches for a pattern at the very end of a string
+
+```{r}
+x = c('planet','paper','toast')
+
+str_subset(x,'^p')
+# returns planet and paper
+
+str_subset(x,'t$')
+#returns planet and toast
+```
+
+QUANTIFIER CHARACTERS (? + \*)
+
+? -- matches when the preceding character occurs 0 or 1 times in a row
+
+```{r}
+x = c('paar','paxan','paxxa','paxxxa')
+str_subset(x,'pax?a')
+#returns paper paxen
+```
+
+- -- occurs 1 or more times in a row
+
+```{r}
+x = c('paar','paxan','paxxa','paxxxa')
+str_subset(x,'pax+a')
+#returns paxan paxxa paxxxa
+```
+
+- -- occurs 0 or more times in a row
+
+```{r}
+x = c('paar','paxan','paxxa','paxxxa')
+str_subset(x,'pax*a')
+#returns paar paxan paxxa paxxxa
+```
+
+{n} -- matches when the preceding character occurs exactly n times in a row
+
+```{r}
+x = c('paar','paxan','paxxa','paxxxa')
+str_subset(x,'pax{2}a')
+#returns paxxa
+```
+
+{n,} -- occurs at least n times in a row
+
+```{r}
+x = c('paar','paxan','paxxa','paxxxa')
+str_subset(x,'pax{2,}a')
+#returns paxxan paxxxa
+```
+
+{n,m} -- occurs between n and m times in a row
+
+```{r}
+x = c('paar','paxan','paxxa','paxxxa')
+str_subset(x,'pax{1,2}a')
+#returns paxan paxxa
+```
+
+() - creates groups divided by \|
+
+```{r}
+x = c('paar','paxan','paxxa','paxxxa')
+str_subset(x,'pax(x|a)')
+#returns paxan paxxa paxxxa
+```
+
+\[\] - multiple possible characters to match
+
+```{r}
+x = c('paar','paxan','paxoa','paxxxa')
+str_subset(x,'pax[oa]')
+#returns paxan paxoa
+```
+
+\[\^letter\] - specifies characters not to match on
+
+```{r}
+x = c('paar','paxan','paxxa','paxxxa')
+str_subset(x,'pax[^x]')
+#returns paxan
+```
+
+\[-\] - specifies range of characters or numbers
+
+```{r}
+x = c('pab','pbb','pcb','pvb')
+str_subset(x,'p[a-c]')
+#returns pab pbb pcb
+```
+
+\\W - matches any word
+
+\\d - matches any digit
+
+\\s matches any whitespace
+
+```{r}
+x = c('car',12,'  ', 'car1')
+
+str_subset(x,'\\w')
+#returns car1 12 car1
+
+str_subset(x,'\\d')
+#returns 12 car1
+
+str_subset(x,'\\s')
+#returns '  '
+```
+
+\\ - to match a special character as a normal character, you must use \\
+
+```{r}
+x = c('car','t?')
+str_subset(x,'\\?')
+#returns t?
+```
+
+## DateTime Variables
+
+**Different Ways to Make Date-Time Objects**
+
+```{r}
+make_date(year = 1995, month = 05, day = 08) #manually
+
+mdy("August 29, 1991") #From a string
+
+dmy("29-August-1991",        
+    tz = "America/Denver")   #From a string
+
+dmy_hms("29-August-1991 9:32:12", 
+        tz = "America/Denver")  #From a string
+
+as_datetime("91-08-29", 
+            format = "%y-%m-%d")  #From a string
+
+parse_datetime("8/29/1991", 
+               format = "%m/%d/%Y")  #From a string
+```
+
+\*\*Extracting Date-Time components
+
+```{r}
+year(var)  #Extracts year only
+
+month(var) #Extracts month only
+
+day(var)  #Extracts day only
+
+wday(var)  #Extracts numerical day of week
+```
+
+**Subtraction with DT Objects**
+
+DIFFTIME() - Subtracts two date time objects with the units of choice
+
+```{r}
+difftime(time1,time2,tz='time_zone',
+         c("auto", "secs", "mins", "hours",
+                   "days", "weeks"))
+# time1 - time2
+```
+
+AS.DURATION() - Gives duration of time in seconds
+
+```{r}
+as.duration(time1 - time2)
+```
+
+AS.PERIOD() - gives duration of time in readable form
+
+```{r}
+as.period(time1 - time2)
+```
+
+**Changing Timezones**
+
+WITH_TZ() - adapts date time object to a new timezone
+
+```{r}
+with_tz(dt_object,tzone = 'America/Los_Angeles')
+```
+
+FORCE_TZ() - simply replaces the tz with another
+
+```{r}
+force_tz(dt_object,tzone = 'America/Los_Angeles')
+```
+
+## Functions
+
+### General Structure
+
+```{r}
+# general structure
+
+function_name = function(parameters){}
+
+# with if and else statements
+
+trial = function(x){
+  if(x==1){
+    y = 2
+  }
+  else if (x==2){
+    y = 3
+  }
+  else{
+    y = 4
+  }
+return(y)
+}
+```
+
+Syntax of statements:
+
+- if(){}
+
+- else if(){}
+
+- else{}
+
+### Parameter Options
+
+Required: simply include the variable in the parameter. ex: x
+
+Optional: set a value to the variable in the parameter. ex: y = 0
+
+```{r}
+trial2 = function(x,y=0){
+  return(x+y)
+}
+
+# trial2(2) --- 2
+# trial2(2,3) --- 5
+```
+
+### Input Validation
+
+stopifnot() -- stops the function if the parameter is not true
+
+is.numeric() -- Returns boolean if the parameter is of numeric type
+
+## Iteration
+
+### Using Vectors
+
+```{r}
+#x is a vector
+x = seq(-4,6)
+
+#applying a function to a vector without a for loop
+abs(x)
+
+```
+
+- if statements cannot be applied to vectors, so use case_when()
+
+### Functional Programing
+
+- use the purr package
+
+```{r}
+library(purrr)
+```
+
+List: A list is a 1-dimensional, heterogeneous data structure.
+
+```{r}
+list = list(c(1,2,3),2)
+
+list[1]  --  returns the list of the first entry in the list. The class of               this returned value is a list
+         returned  --  c(1,2,3)
+
+list[[1]] --  returns the first entry of the vector in the first entry of the                 list. The class is the actual class of that value. so numeric
+              returned  --  1
+
+```
+
+### Mapping
+
+The map() function iterates through each item in a list (or vector) and applies a function, then returns the new list.
+
+```{r}
+#example dataset
+age = read_csv('ages.csv')
+
+#using the map function to apply a function across age variable
+age |> 
+  select(age) |> 
+  mutate(map(~mean(.x,na.rm=T)))
+
+#returns a list of the averages of all variables selected above
+```
+
+The map_xxx() variants allow you to specify the type of output you want.
+
+1.  map() creates a list.
+
+2.  map_chr() creates a character vector.
+
+3.  map_lgl() creates an logical vector.
+
+```{r}
+pov_long |> 
+  map_lgl(~is.character(.x))
+
+#returns a boolean vector of the medians of the selected variables
+```
+
+4.  map_int() creates a integer vector.
+
+```{r}
+pov_long |> 
+  mutate(Year2 = as.integer(Year),pRate2 = as.integer(pRate)) |> 
+  select(Year2,pRate2) |> 
+  map_int(~median(.x,na.rm=T))
+
+#returns a integer vector of the medians of the selected variables
+```
+
+5.  map_dbl() creates a numeric vector.
+
+```{r}
+pov_long |> 
+  mutate(Year2 = as.numeric(Year)) |> 
+  select(Year2,pRate) |> 
+  map_dbl(~median(.x,na.rm=T))
+
+#returns a numeric vector of the medians of the selected variables
+```
+
+All take in a list or vector and a function as arguments.
+
+6.  map_if allows you to map across a function if requirements are met
+
+```{r}
+pov_long |> 
+  map_if(is.numeric,~mean(.x,na.rm=T)) |> 
+
+#returns the dataset in list form with all of the variables that met condition mapped across the function assigned.
+
+#to create back into a dataset, use in the pipe:
+  bind_cols()
+```
+
+## Simulation
+
+Fitting a simple linear model
+
+```{r}
+fit = lm(y ~ x, dataset)
+#equivalent to 
+fit = lm(response ~ explanatory, dataset)
+#to get summart and fit statistics use:
+summary(fit)
+```
+
+Using base R to fit a linear model
+
+```{r}
+plot(y~x,dataset)
+abline() # fits line of best fit
+```
+
+Using ggplot to fit a line of best fit
+
+```{r}
+ggplot(...) + 
+  geom_point() + 
+  geom_smooth() # fits the line of best fit
+```
+
+given a summary of a linear model: you can use broom to clean up the results
+
+- tidy(fit) -- returns term, slope est., std.error, statistic, pvalue
+
+extracting residuals from a linear model:
+
+```{r}
+resids = fit$residuals
+```
+
+```{r}
+fitted = fit$fitted.values
+```
+
+Function for different distributions
+
+- Each distribution has a function for:
+
+1.  Sampling (r)
+
+Generate random values from a distribution.
+
+2.  Calculating Probability (p)
+
+Compute the chances of observing a value less than x
+
+3.  Calculating Quantile Values (q)
+
+Given a probability p, compute value x such that (P(X\<x) = p)
+
+4.  Calculating Density (d)
+
+For discrete dist: probability of getting exactly x
+
+Examples of function formats
+
+```{r}
+rnorm(n,mean,sd)
+
+runif(n,min,max)
+
+rt(n,df)
+
+rchisq(n,df)
+
+rbinom(n,size,prob)
+```
+
+Drawing a Random Sample from a population vector:
+
+- sample(x,size,replace)
+
+1.  x = vector
+
+2.  size = size of sample
+
+3.  replace: sample w replacement T or F
+
+Drawing a Random Sample from a population dataset:
+
+- slice_sample(n, prop)
+
+1.  n = size of sample
+
+OR
+
+2.  prop: proportion of sample
+
+3.  the function takes a sample from all rows/observations in a dataset.
+
+## Making Nice Tables
+
+We can use Kable Extra and GT to make nicely formatted tables
+
+```{r}
+library(kableExtra)
+library(gt)
+```
+
+Using Kable
+
+```{r}
+dataset |> 
+  kable(col.names,caption) |> 
+  kable_classic(full_width = F, bootstrap_options = 'striped') |> 
+  row_spec(row,bold = T, align = 'c')
+```
+
+```{r}
+surveys |> 
+  map_chr(~class(.x)) |> 
+  kable(col.names = c('Variable','Class'),caption = 'Surveys Dataset') |> 
+  kable_classic(full_width = F, bootstrap_options = 'striped') |> 
+  row_spec(row = 0, bold = T)
+```
+
+Using GT
+
+```{r}
+tab_dat |> 
+  arrange(desc(avg_weight)) |> 
+  gt() |> 
+  tab_options(table.font.size = 32) |> 
+  tab_header(
+    title = "Summary of Fish Weights by Species",
+    subtitle = "all sampling years, trips, and sites"
+  ) |> 
+  tab_spanner(label = md("**Weight (g)**"), 
+              columns = c(avg_weight, sd_weight)) |> 
+  tab_style(style = cell_text(align = "center"),
+    locations = cells_column_labels()) |> 
+  cols_align(align = "left",
+             columns = species) |> 
+  fmt_number(columns = c(avg_weight, sd_weight),
+             decimals = 1) |> 
+  fmt_number(columns = n,
+             decimals = 0) |> 
+  cols_label(
+    "avg_weight" = md("**Mean**"),
+    "sd_weight" = md("**SD**"),
+    "n" = md("**N. Samples**"),
+    "species" = md("**Species**")
+  )
+```
